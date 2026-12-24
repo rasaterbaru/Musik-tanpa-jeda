@@ -16,7 +16,6 @@ jobs:
       - name: Ekstrak File ZIP
         run: |
           unzip -o PemutarOtomatis.zip
-          # Cari lokasi file build.gradle atau build.gradle.kts untuk memastikan posisi folder proyek
           PROJECT_DIR=$(find . -maxdepth 4 \( -name "settings.gradle" -o -name "settings.gradle.kts" \) -exec dirname {} \; | head -n 1)
           if [ -n "$PROJECT_DIR" ] && [ "$PROJECT_DIR" != "." ]; then
             cp -r "$PROJECT_DIR"/. .
@@ -31,7 +30,7 @@ jobs:
       - name: Siapkan Gradle & Buat Wrapper Otomatis
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.9'
 
       - name: Buat Gradlew Jika Belum Ada
         run: |
