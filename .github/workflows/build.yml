@@ -16,12 +16,10 @@ jobs:
       - name: Ekstrak File ZIP
         run: |
           unzip -o PemutarOtomatis.zip
-          # Jika hasil ekstrak masuk ke dalam sub-folder, pindahkan isinya ke folder utama
-          if [ ! -f "gradlew" ]; then
-            SUBDIR=$(find . -maxdepth 2 -name "gradlew" -exec dirname {} \; | head -n 1)
-            if [ -n "$SUBDIR" ]; then
-              cp -r "$SUBDIR"/. .
-            fi
+          # Cari lokasi file build.gradle atau build.gradle.kts untuk memastikan posisi folder proyek
+          PROJECT_DIR=$(find . -maxdepth 4 \( -name "settings.gradle" -o -name "settings.gradle.kts" \) -exec dirname {} \; | head -n 1)
+          if [ -n "$PROJECT_DIR" ] && [ "$PROJECT_DIR" != "." ]; then
+            cp -r "$PROJECT_DIR"/. .
           fi
 
       - name: Siapkan JDK 17
@@ -30,8 +28,17 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Beri Izin Eksekusi Gradle
-        run: chmod +x gradlew
+      - name: Siapkan Gradle & Buat Wrapper Otomatis
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Buat Gradlew Jika Belum Ada
+        run: |
+          if [ ! -f "gradlew" ]; then
+            gradle wrapper
+          fi
+          chmod +x gradlew
 
       - name: Buat Tanda Tangan (Keystore) Otomatis
         run: |
